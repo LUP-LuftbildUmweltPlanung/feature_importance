@@ -1,0 +1,27 @@
+# CPU environment for Windows and Linux (runtime.device: cpu).
+# Versions match the Windows publication environment (environment_cuda.yaml,
+# recorded in results/publication/*/pub04_review/environment.json); only the
+# PyTorch build differs: cpuonly instead of pytorch-cuda=12.1.
+# SciPy, scikit-learn and Captum from that record are omitted: the code never imports them.
+# cmcrameri (colour maps of the publication figure set) is figure rendering only; it is
+# not part of that record and does not affect attribution runs.
+#   conda env create -f environment/environment.yaml
+name: feature_importance
+
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+
+dependencies:
+  - python=3.11.16
+  - pytorch=2.5.1
+  - cpuonly
+  - numpy=2.4.6
+  - pandas=3.0.5
+  - pyarrow=25.0.0
+  - pydantic=2.13.5
+  - pyyaml=6.0.3
+  - matplotlib=3.11.2
+  - cmcrameri=1.10
+  - pip

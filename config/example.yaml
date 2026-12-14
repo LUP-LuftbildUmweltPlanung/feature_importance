@@ -1,0 +1,123 @@
+# Example run configuration (c45 model). Paths are relative to the repository root; forward slashes work on
+# Windows and Linux. tied_features: sp_present and sp_future are identical in every c45 export; the search keeps
+# them equal and sp_present reports their summed attribution. Models without identical inputs omit it.
+data:
+  path: data/CURRENT_rcp45/global/inference/xai
+  files:
+  - step_000_u00.npz
+  - step_001_u00.npz
+  - step_002_u00.npz
+  - step_003_u00.npz
+  - step_004_u00.npz
+  - step_005_u00.npz
+  - step_006_u00.npz
+  - step_007_u00.npz
+  - step_008_u00.npz
+  - step_009_u00.npz
+  - step_010_u00.npz
+  - step_011_u00.npz
+  - step_012_u00.npz
+  - step_013_u00.npz
+  - step_014_u00.npz
+  - step_015_u00.npz
+  - step_016_u00.npz
+  - step_017_u00.npz
+  - step_018_u00.npz
+  - step_019_u00.npz
+  - step_020_u00.npz
+  - step_021_u00.npz
+  - step_022_u00.npz
+  - step_023_u00.npz
+  - step_024_u00.npz
+  - step_025_u00.npz
+  - step_026_u00.npz
+  - step_027_u00.npz
+  - step_028_u00.npz
+  - step_029_u00.npz
+  - step_030_u00.npz
+  - step_031_u00.npz
+  - step_032_u00.npz
+  - step_033_u00.npz
+  - step_034_u00.npz
+  - step_035_u00.npz
+  - step_036_u00.npz
+  - step_037_u00.npz
+  - step_038_u00.npz
+  - step_039_u00.npz
+  - step_040_u00.npz
+  - step_041_u00.npz
+  - step_042_u00.npz
+  - step_043_u00.npz
+  - step_044_u00.npz
+  - step_045_u00.npz
+  - step_046_u00.npz
+  - step_047_u00.npz
+  - step_048_u00.npz
+  - step_049_u00.npz
+  - step_050_u00.npz
+  - step_051_u00.npz
+  - step_052_u00.npz
+  - step_053_u00.npz
+  - step_054_u00.npz
+  - step_055_u00.npz
+  - step_056_u00.npz
+  - step_057_u00.npz
+  - step_058_u00.npz
+  - step_059_u00.npz
+  - step_060_u00.npz
+  - step_061_u00.npz
+  - step_062_u00.npz
+  - step_063_u00.npz
+  - step_064_u00.npz
+model:
+  type: captain
+  path: data/CURRENT_rcp45/global/trained_weights.npy
+  architecture:
+    input_features: 15
+    hidden_dim: 16
+    activation: relu
+attribution:
+  method: ig2
+  steps: 4000
+  step_size: 0.25
+  integration_method: analytical_relu
+  absolute_tolerance: 0.001
+  relative_tolerance: 0.001
+  batch_size: 512
+  tied_features:
+  - [sp_present, sp_future]
+  references:
+    mode: opposite_group
+    explained_groups:
+    - true
+    - false
+    population:
+      total: 357842
+    stratum_reference_counts:
+      selected: 16
+      top_unselected: 16
+      non_top: 128
+    seed: 42
+    pair_batch_size: 2048
+    timestep_reference_counts:
+      step_064_u00:
+        top_unselected: 4581
+        non_top: 4583
+  search:
+    policy: bounded_backtracking
+    execution: cuda_relu
+    endpoint_policy: finite_path
+    bounds_pattern: step_*.npz
+    max_backtracks: 24
+    backtrack_factor: 0.5
+    armijo: 0.0001
+    close_atol: 1.0e-06
+    close_rtol: 1.0e-05
+    progress_rtol: 1.0e-07
+analysis:
+  output_path: results/publication/c45
+  group_column: selected
+runtime:
+  device: cuda
+  torch_threads: 1
+  log_level: INFO

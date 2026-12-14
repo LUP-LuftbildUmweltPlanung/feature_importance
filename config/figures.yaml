@@ -1,0 +1,109 @@
+# Figure and map rendering from saved runs; display settings only. Adapt the run, inventory, cells and
+# template paths to your own runs and data. Loads no model and computes no attributions.
+#   python -m feature_importance.render --config config/figures.yaml [--dataset c45] [--publication]
+# Each output directory is replaced on every render (only if it holds a previous render).
+dpi: 300
+# Features whose every saved attribution is exactly zero are left out of figures and maps
+# (cost, disturbance and protection_matrix in all four datasets); the appendix tables keep them.
+drop_zero_features: true
+labels:
+  ext_risk_0: CR – Critically Endangered
+  sp_future: Future species distributions
+  total_population: Total population
+  sp_present: Baseline species distributions
+  ext_risk_1: EN – Endangered
+  species_richness: Species richness
+  ext_risk_2: VU – Vulnerable
+  disturbance_conv: Disturbance
+  protection_matrix_conv: Protection matrix
+  ext_risk_3: NT – Near Threatened
+  ext_risk_4: LC – Least Concern
+  time: Time
+maps:
+  # Georeferencing (EPSG:3035, 1 km) and study area for the GeoTIFF/PNG maps. The four datasets'
+  # protection_matrix_binary.tif files share georeferencing and study area; only their 0/1 values differ.
+  template: data/CURRENT_rcp45/global/inference/protection_matrix_binary.tif
+  # Timestep files (attribution file stems) to map, or `all` for every saved timestep.
+  timesteps: [step_000_u00, step_032_u00, step_064_u00]
+  # PNG display only: each exported 1 km cell drawn as a 3 × 3 km block over adjacent unscored
+  # pixels (1 = exact footprint). GeoTIFFs always hold the exact cells.
+  png_cell_size: 3
+datasets:
+  # inventory (optional): SHA-256 of every source file, checked before and after rendering.
+  # c45 uses attribution.tied_features: sp_present is the summed attribution of the identical
+  # sp_present/sp_future inputs, and c45 has no sp_future rows. Figures leave its sp_future empty.
+  c45:
+    run: results/publication/c45/run_20261109_123056_845466_005f8fcb
+    inventory: results/publication/c45/inventory_tied.json
+    cells: data/CURRENT_rcp45/global/inference/xai/cells.npz
+    output: results/figures/c45
+  f26:
+    run: results/publication/f26/run_20261031_124847_920168_cd6c7ab6
+    inventory: results/publication/f26/inventory.json
+    cells: data/FAR_rcp26/global/inference/xai/cells.npz
+    output: results/figures/f26
+  f45:
+    run: results/publication/f45/run_20261031_101644_843437_dfd8ebcd
+    inventory: results/publication/f45/inventory.json
+    cells: data/FAR_rcp45/global/inference/xai/cells.npz
+    output: results/figures/f45
+  f85:
+    run: results/publication/f85/run_20261031_152932_006646_0e8152e0
+    inventory: results/publication/f85/inventory.json
+    cells: data/FAR_rcp85/global/inference/xai/cells.npz
+    output: results/figures/f85
+publication:
+  # Main-text and supplement figures (c45 vs f45) in results/figures/publication/{main,supplement},
+  # and every figure for each model alone in results/figures/publication/models/<model>/:
+  #   python -m feature_importance.render --config config/figures.yaml --publication
+  # Two datasets in legend order, with colour, Fig. 1/S1 marker and display label; Fig. 3 shows the first alone.
+  # The label replaces the dataset key in legends, panel titles and captions (file names keep the key).
+  datasets:
+    c45: {colour: "#BB4400", marker: s, label: CAPTAIN baseline}     # brown, square
+    f45: {colour: "#006666", marker: "^", label: CAPTAIN far future}     # dark teal, triangle (as all future models)
+  # Further models with single-model sets only (never combined with other models), with colour and label.
+  # Labels may repeat here; caption placeholders name the dataset key (e.g. [DEFINE CAPTAIN far future (f26)]).
+  single_models:
+    f26: {colour: "#006666", label: CAPTAIN far future}
+    f85: {colour: "#006666", label: CAPTAIN far future}
+  # Theme groups, top to bottom (Fig. 2 panels row by row); group names are bold header rows.
+  # Together they list exactly the displayed features (all but the all-zero ones).
+  groups:
+    Extinction risk (IUCN): [ext_risk_0, ext_risk_1, ext_risk_2, ext_risk_3, ext_risk_4]
+    Biodiversity: [sp_future, sp_present, species_richness]
+    Pressure & protection: [total_population, disturbance_conv, protection_matrix_conv]
+    Other: [time]
+  # Fig. 5 (dominant theme group per cell): one colour per group. Checked as a set under simulated
+  # protanopia/deuteranopia (worst pair ΔE 11.2, OKLab × 100) and normal vision (17.4); distinct from the
+  # model colours and from the light grey study area of all maps (#D9D9D9; worst ΔE 12.9). A group that is
+  # the largest in no cell of any model (all or Selected cells) is left out of the Fig. 5 legend (now: Other).
+  group_colours:
+    Extinction risk (IUCN): "#773B84"    # purple
+    Biodiversity: "#7BC87E"              # light green
+    Pressure & protection: "#CF7B26"     # orange
+    Other: "#43C0F3"                     # sky blue
+  # Short names in the Fig. 5 captions' group listing ("Extinction risk (IUCN): CR, EN, …"). The figure rows
+  # (Fig. 1, 3, S1, S4) and the Fig. 2 panel titles use the full `labels` ("CR – Critically Endangered").
+  short_labels:
+    ext_risk_0: CR
+    ext_risk_1: EN
+    ext_risk_2: VU
+    ext_risk_3: NT
+    ext_risk_4: LC
+  # Fig. 2: shared y axis from 0 to clip_y (model score units); triangles mark medians above it.
+  # IQR bands are left out at steps with fewer than min_band_cells Selected cells (step 64: 2 cells).
+  clip_y: 8
+  min_band_cells: 10
+  # Fig. 4 columns and the supplement maps; block_size: grid pixels per side of the coarse cells (10 km).
+  map_timesteps: [step_000_u00, step_032_u00, step_064_u00]
+  block_size: 10
+  # Neighbouring countries drawn near-white with light grey borders around every map (Fig. 4, 5, S2, S3):
+  # Natural Earth 1:10m Admin 0 – Countries v5.1.2 (public domain), reprojected to EPSG:3035 and clipped by
+  # scripts/prepare_basemap.py. Omit to draw the study area alone.
+  basemap: resources/basemap/ne_10m_admin0_countries_epsg3035.json
+  # Source lines under every map, after the projection line (from the map grid). BKG open data
+  # (dl-de/by-2-0) ask for the attribution "© GeoBasis-DE / BKG (<year>)".
+  map_credits:
+    - "Basemap: Natural Earth (2026)"
+    - "Border of Germany: © GeoBasis-DE / BKG (2024)"
+  output: results/figures/publication

@@ -1,0 +1,11 @@
+[project]
+name = "feature-importance"
+version = "0.1.0"
+description = "Neural network feature importance analysis framework"
+requires-python = ">=3.11"
+license = { file = "LICENSE.txt" }
+authors = [{ name = "LUP - Luftbild Umwelt Planung GmbH" }]
+classifiers = ["License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)"]
+
+[project.scripts]
+feature-importance = "feature_importance.cli:main"

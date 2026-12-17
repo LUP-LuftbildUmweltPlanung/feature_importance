@@ -667,6 +667,15 @@ The attribution pipeline assumes:
 
 - Malik-Manel Hashim, LUP
 
+## AI usage disclaimer
+
+Parts of the code, tests and documentation in this repository were written
+with the help of an AI coding assistant (Claude Code by Anthropic). The author
+reviewed, tested and revised all AI-assisted contributions and is responsible
+for the published code and its results. The AI assistant was not used to
+produce or alter the attribution results themselves; these come from running
+the pipeline described above.
+
 ## License
 
 Copyright (C) 2026 LUP - Luftbild Umwelt Planung GmbH
